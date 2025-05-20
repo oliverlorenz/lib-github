@@ -165,10 +165,10 @@ export class GitHubService {
     const preservedTree = baseTree
       .filter((entry) => entry.type === 'blob' && entry.path && !existingPaths.includes(entry.path))
       .map((entry) => ({
-        path: entry.path!,
-        mode: entry.mode!,
-        type: entry.type!,
-        sha: entry.sha!,
+        path: entry.path,
+        mode: entry.mode,
+        type: entry.type,
+        sha: entry.sha,
       }));
 
     // Create blobs for new/updated files
