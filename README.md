@@ -1,11 +1,11 @@
-# <REPO_NAME>
+# lib-github
 
 a description
 
 ## Installation
 
-To install <REPO_NAME>, use npm:
+To install lib-github, use npm:
 
 ```bash
-npm install @oliverlorenz/<REPO_NAME>
+npm install @oliverlorenz/lib-github
 ```
