@@ -223,4 +223,47 @@ export class GitHubService {
 
     return this.updateBranch(githubOwner, githubRepo, branchName, commit.sha);
   }
+
+  public async getFileContent(
+    githubOwner: string,
+    githubRepo: string,
+    branchName: string,
+    filePath: string,
+  ): Promise<string | null> {
+    try {
+      const response = await this.octokit.repos.getContent({
+        owner: githubOwner,
+        repo: githubRepo,
+        path: filePath,
+        ref: branchName,
+      });
+
+      if ('content' in response.data) {
+        return Buffer.from(response.data.content, 'base64').toString('utf-8');
+      }
+    } catch (error) {
+      console.error(`Error getting file content: ${error}`);
+    }
+    return null;
+  }
+
+  public async getOrCreateFileContent(
+    githubOwner: string,
+    githubRepo: string,
+    branchName: string,
+    filePath: string,
+    initialContent: string,
+  ): Promise<string> {
+    const existingContent = await this.getFileContent(
+      githubOwner,
+      githubRepo,
+      branchName,
+      filePath,
+    );
+
+    if (existingContent) {
+      return existingContent;
+    }
+    return initialContent;
+  }
 }
