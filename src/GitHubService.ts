@@ -1,10 +1,24 @@
 import { Octokit } from '@octokit/rest';
-import { Blob, FileToCommit } from './Types';
+import {
+  Blob,
+  CreateBlobResponseWithPath,
+  CreateCommitResponse,
+  CreateTreeResponse,
+  FileToCommit,
+  GetCommitResponse,
+  GetRefResponse,
+  GetTreeResponse,
+  UpdateBranchResponse,
+} from './Types';
 
 export class GitHubService {
   constructor(private readonly octokit: Octokit) {}
 
-  async getRef(githubOwner: string, githubRepo: string, branchName: string) {
+  public async getRef(
+    githubOwner: string,
+    githubRepo: string,
+    branchName: string,
+  ): Promise<GetRefResponse> {
     const response = await this.octokit.git.getRef({
       owner: githubOwner,
       repo: githubRepo,
@@ -13,7 +27,11 @@ export class GitHubService {
     return response.data;
   }
 
-  async getTree(githubOwner: string, githubRepo: string, sha: string) {
+  public async getTree(
+    githubOwner: string,
+    githubRepo: string,
+    sha: string,
+  ): Promise<GetTreeResponse> {
     const response = await this.octokit.git.getTree({
       owner: githubOwner,
       repo: githubRepo,
@@ -23,12 +41,16 @@ export class GitHubService {
     return response.data;
   }
 
-  async getFullTree(githubOwner: string, githubRepo: string, sha: string): Promise<Blob[]> {
+  public async getFullTree(githubOwner: string, githubRepo: string, sha: string): Promise<Blob[]> {
     const tree = await this.getTree(githubOwner, githubRepo, sha);
     return tree.tree;
   }
 
-  async createTree(githubOwner: string, githubRepo: string, blobs: Blob[]) {
+  public async createTree(
+    githubOwner: string,
+    githubRepo: string,
+    blobs: Blob[],
+  ): Promise<CreateTreeResponse> {
     const response = await this.octokit.git.createTree({
       owner: githubOwner,
       repo: githubRepo,
@@ -42,16 +64,12 @@ export class GitHubService {
     return response.data;
   }
 
-  async createBlob(
+  public async createBlob(
     githubOwner: string,
     githubRepo: string,
     path: string,
     content: string,
-  ): Promise<{
-    url: string;
-    sha: string;
-    path: string;
-  }> {
+  ): Promise<CreateBlobResponseWithPath> {
     const response = await this.octokit.git.createBlob({
       owner: githubOwner,
       repo: githubRepo,
@@ -61,7 +79,11 @@ export class GitHubService {
     return { ...response.data, path };
   }
 
-  async getCommit(githubOwner: string, githubRepo: string, sha: string) {
+  public async getCommit(
+    githubOwner: string,
+    githubRepo: string,
+    sha: string,
+  ): Promise<GetCommitResponse> {
     const response = await this.octokit.git.getCommit({
       owner: githubOwner,
       repo: githubRepo,
@@ -70,13 +92,13 @@ export class GitHubService {
     return response.data;
   }
 
-  async createCommit(
+  public async createCommit(
     githubOwner: string,
     githubRepo: string,
     message: string,
     treeSha: string,
     parentSha: string,
-  ) {
+  ): Promise<CreateCommitResponse> {
     const response = await this.octokit.git.createCommit({
       owner: githubOwner,
       repo: githubRepo,
@@ -87,12 +109,12 @@ export class GitHubService {
     return response.data;
   }
 
-  async updateBranch(
+  public async updateBranch(
     githubOwner: string,
     githubRepo: string,
     branchName: string,
     commitSha: string,
-  ) {
+  ): Promise<UpdateBranchResponse> {
     const response = await this.octokit.git.updateRef({
       owner: githubOwner,
       repo: githubRepo,
@@ -102,7 +124,7 @@ export class GitHubService {
     return response.data;
   }
 
-  async getShas(
+  public async getShas(
     githubOwner: string,
     githubRepo: string,
     branchName: string,
@@ -116,7 +138,12 @@ export class GitHubService {
     return { latestCommitSha, baseTreeSha };
   }
 
-  async updateRef(githubOwner: string, githubRepo: string, branchName: string, commitSha: string) {
+  public async updateRef(
+    githubOwner: string,
+    githubRepo: string,
+    branchName: string,
+    commitSha: string,
+  ): Promise<UpdateBranchResponse> {
     const response = await this.octokit.git.updateRef({
       owner: githubOwner,
       repo: githubRepo,
@@ -126,12 +153,12 @@ export class GitHubService {
     return response.data;
   }
 
-  async createUpdatedTree(
+  public async createUpdatedTree(
     githubOwner: string,
     githubRepo: string,
     baseTree: Blob[],
     filesToCommit: FileToCommit[],
-  ) {
+  ): Promise<string> {
     const existingPaths = filesToCommit.map((f) => f.path);
 
     // Remove existing entries that are being updated
@@ -164,13 +191,13 @@ export class GitHubService {
     return createdTree.sha;
   }
 
-  async commit(
+  public async commit(
     githubOwner: string,
     githubRepo: string,
     branchName: string,
     filesToCommitList: FileToCommit[],
     message: string,
-  ) {
+  ): Promise<UpdateBranchResponse> {
     const { latestCommitSha, baseTreeSha } = await this.getShas(
       githubOwner,
       githubRepo,
@@ -179,7 +206,12 @@ export class GitHubService {
 
     const baseTree = await this.getFullTree(githubOwner, githubRepo, baseTreeSha);
 
-    const newTreeSha = await this.createUpdatedTree(githubOwner, githubRepo, baseTree, filesToCommitList);
+    const newTreeSha = await this.createUpdatedTree(
+      githubOwner,
+      githubRepo,
+      baseTree,
+      filesToCommitList,
+    );
 
     const commit = await this.createCommit(
       githubOwner,

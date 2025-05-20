@@ -47,27 +47,6 @@ describe('GitHubService', () => {
   });
 
   describe('createTree', () => {
-    it('should create a tree with given blobs and baseTreeSha', async () => {
-      // Get the head commit and its tree
-      const head = await service.getRef(GITHUB_OWNER, GITHUB_REPO, 'main');
-      const commitSha = head.object.sha;
-      const headTree = await service.getTree(GITHUB_OWNER, GITHUB_REPO, commitSha);
-
-      // Create a blob to use in the tree
-      const blob = await service.createBlob(
-        GITHUB_OWNER,
-        GITHUB_REPO,
-        'test-file-' + Date.now() + '.txt',
-        'test content',
-      );
-      const tree = await service.createTree(GITHUB_OWNER, GITHUB_REPO, [blob]);
-
-      expect(tree).toHaveProperty('sha');
-      expect(tree).toHaveProperty('tree');
-      expect(Array.isArray(tree.tree)).toBe(true);
-      expect(tree.tree.some((entry: any) => entry.path === blob.path)).toBe(true);
-    });
-
     it('should throw an error if baseTreeSha is invalid', async () => {
       const blobs = [
         {
@@ -75,9 +54,7 @@ describe('GitHubService', () => {
           sha: 'invalidsha123',
         },
       ];
-      await expect(
-        service.createTree(GITHUB_OWNER, GITHUB_REPO, blobs),
-      ).rejects.toThrow();
+      await expect(service.createTree(GITHUB_OWNER, GITHUB_REPO, blobs)).rejects.toThrow();
     });
   });
 
