@@ -1,10 +1,10 @@
-/** @type {import('ts-jest').JestConfigWithTsJest} **/
-module.exports = {
-  testEnvironment: "node",
+/** @type {import('ts-jest').JestConfigWithTsJest} */
+export default {
+  testEnvironment: 'node',
   transform: {
-    "^.+.tsx?$": ["ts-jest", {}],
+    '^.+\\.(t|j)sx?$': ['ts-jest', { useESM: true }],
   },
-  rootDir: "./src",
+  rootDir: './src',
   coverageThreshold: {
     global: {
       branches: 0,
@@ -13,5 +13,10 @@ module.exports = {
       statements: 0,
     },
   },
-  coverageDirectory: "../coverage",
+  transformIgnorePatterns: ['node_modules/(?!@octokit)'],
+  extensionsToTreatAsEsm: ['.ts'],
+  moduleNameMapper: {
+    '^(.+)\\.jsx?$': '$1',
+  },
+  coverageDirectory: '../coverage',
 };
