@@ -8,6 +8,9 @@ import type {
   GetCommitResponse,
   GetRefResponse,
   GetTreeResponse,
+  ListNotificationsResponse,
+  ListPullRequestsResponse,
+  NotificationThread,
   UpdateBranchResponse,
 } from './types';
 
@@ -225,5 +228,109 @@ export class GitHubService {
     );
 
     return this.updateBranch(githubOwner, githubRepo, branchName, commit.sha);
+  }
+
+  public async getNotifications(
+    params: {
+      since?: string;
+      repositoryOwner?: string;
+      titleSearchTerm?: string;
+      repositoryName?: string;
+      unread?: boolean;
+      type?: string;
+      reason?: string;
+    } = {},
+  ): Promise<ListNotificationsResponse> {
+    let page = 1;
+    let allNotifications: ListNotificationsResponse = [];
+    let hasMorePages = true;
+
+    while (hasMorePages) {
+      const response = await this.octokit.activity.listNotificationsForAuthenticatedUser({
+        per_page: 50,
+        page,
+        since: params.since,
+      });
+
+      if (response.data.length === 0) {
+        hasMorePages = false;
+      } else {
+        allNotifications = allNotifications.concat(response.data);
+        page++;
+      }
+    }
+
+    const { titleSearchTerm, repositoryOwner, unread, repositoryName, type, reason } = params;
+
+    if (titleSearchTerm !== undefined) {
+      allNotifications = allNotifications.filter((notification: NotificationThread) =>
+        notification.subject.title.toLowerCase().includes(titleSearchTerm.toLowerCase()),
+      );
+    }
+
+    if (repositoryOwner !== undefined) {
+      allNotifications = allNotifications.filter(
+        (notification: NotificationThread) =>
+          notification.repository.owner.login === repositoryOwner,
+      );
+    }
+
+    if (unread !== undefined) {
+      allNotifications = allNotifications.filter(
+        (notification: NotificationThread) => notification.unread === unread,
+      );
+    }
+
+    if (repositoryName !== undefined) {
+      allNotifications = allNotifications.filter(
+        (notification: NotificationThread) => notification.repository.name === repositoryName,
+      );
+    }
+
+    if (type !== undefined) {
+      allNotifications = allNotifications.filter(
+        (notification: NotificationThread) => notification.subject.type === type,
+      );
+    }
+
+    if (reason !== undefined) {
+      allNotifications = allNotifications.filter(
+        (notification: NotificationThread) => notification.reason === reason,
+      );
+    }
+
+    return allNotifications;
+  }
+
+  public async markNotificationAsRead(threadId: number): Promise<void> {
+    await this.octokit.activity.markThreadAsRead({
+      thread_id: threadId,
+    });
+  }
+
+  public async markNotificationAsDone(threadId: number): Promise<void> {
+    await this.octokit.activity.markThreadAsDone({
+      thread_id: threadId,
+    });
+  }
+
+  public async listPullRequests(
+    githubOwner: string,
+    githubRepo: string,
+    filters: {
+      state?: 'open' | 'closed' | 'all';
+      head?: string;
+      base?: string;
+    } = {},
+  ): Promise<ListPullRequestsResponse> {
+    const response = await this.octokit.pulls.list({
+      owner: githubOwner,
+      repo: githubRepo,
+      state: filters.state,
+      head: filters.head,
+      base: filters.base,
+    });
+
+    return response.data;
   }
 }
