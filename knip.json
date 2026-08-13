@@ -2,7 +2,6 @@
   "$schema": "https://unpkg.com/knip/schema.json",
   "ignoreDependencies": [
     "eslint-config-prettier",
-    "jest-mock-extended",
     "conventional-changelog-conventionalcommits",
     "dotenv"
   ],
