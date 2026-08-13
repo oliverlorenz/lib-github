@@ -1,5 +1,5 @@
-import { Octokit } from '@octokit/rest';
-import {
+import type { Octokit } from '@octokit/rest';
+import type {
   Blob,
   CreateBlobResponseWithPath,
   CreateCommitResponse,
@@ -9,7 +9,7 @@ import {
   GetRefResponse,
   GetTreeResponse,
   UpdateBranchResponse,
-} from './Types';
+} from './types';
 
 export class GitHubService {
   constructor(private readonly octokit: Octokit) {}
@@ -163,7 +163,10 @@ export class GitHubService {
 
     // Remove existing entries that are being updated
     const preservedTree = baseTree
-      .filter((entry) => entry.type === 'blob' && entry.path && !existingPaths.includes(entry.path))
+      .filter(
+        (entry) =>
+          entry.type === 'blob' && entry.path !== undefined && !existingPaths.includes(entry.path),
+      )
       .map((entry) => ({
         path: entry.path,
         mode: entry.mode,

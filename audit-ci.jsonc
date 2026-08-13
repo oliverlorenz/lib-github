@@ -1,0 +1,17 @@
+{
+  // Fail on high severity and above
+  "high": true,
+  "allowlist": [
+    // brace-expansion and ip-address, bundled inside the `npm` CLI package that
+    // `@semantic-release/npm` depends on. `npm` bundles its own node_modules
+    // (bundleDependencies), so `npm audit fix` and package.json `overrides`
+    // cannot reach into it — the fix requires `@semantic-release/npm` to allow
+    // a newer `npm` major that ships patched versions.
+    // Dev-only (used at release/publish time), not part of the published package.
+    // Re-check by running `npm audit` after bumping `@semantic-release/npm` and
+    // remove these once it no longer resolves a vulnerable `npm`.
+    "GHSA-mh99-v99m-4gvg", // brace-expansion DoS, via npm > minimatch
+    "GHSA-rgw5-rvv9-x895", // brace-expansion DoS, via npm > minimatch
+    "GHSA-mwp4-54f8-5fhr" // ip-address SSRF bypass, via npm > make-fetch-happen
+  ]
+}

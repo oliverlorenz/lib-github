@@ -1,6 +1,6 @@
 {
   "name": "lib-github",
-  "image": "mcr.microsoft.com/vscode/devcontainers/typescript-node:22",
+  "image": "mcr.microsoft.com/vscode/devcontainers/typescript-node:24",
   "postCreateCommand": "bash -i -c 'nvm install' && npm install",
   "containerEnv": {
     "DEVCONTAINER": "true",
