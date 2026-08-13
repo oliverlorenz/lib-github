@@ -20,3 +20,24 @@ const githubService = new GitHubService(
   new Octokit({ auth: process.env.GITHUB_TOKEN }),
 );
 ```
+
+### Notifications
+
+```ts
+const notifications = await githubService.getNotifications({
+  unread: true,
+  repositoryOwner: 'oliverlorenz',
+  repositoryName: 'lib-github',
+});
+
+await githubService.markNotificationAsRead(Number(notifications[0].id));
+await githubService.markNotificationAsDone(Number(notifications[0].id));
+```
+
+### Pull requests
+
+```ts
+const pullRequests = await githubService.listPullRequests('oliverlorenz', 'lib-github', {
+  state: 'open',
+});
+```

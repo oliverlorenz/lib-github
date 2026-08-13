@@ -24,3 +24,9 @@ export type GetCommitResponse = RestEndpointMethodTypes['git']['getCommit']['res
 export type CreateCommitResponse =
   RestEndpointMethodTypes['git']['createCommit']['response']['data'];
 export type UpdateRefResponse = RestEndpointMethodTypes['git']['updateRef']['response']['data'];
+
+export type ListNotificationsResponse =
+  RestEndpointMethodTypes['activity']['listNotificationsForAuthenticatedUser']['response']['data'];
+export type NotificationThread = ListNotificationsResponse[number];
+
+export type ListPullRequestsResponse = RestEndpointMethodTypes['pulls']['list']['response']['data'];
