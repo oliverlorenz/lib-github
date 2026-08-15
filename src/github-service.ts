@@ -12,7 +12,7 @@ import type {
   ListPullRequestsResponse,
   NotificationThread,
   UpdateBranchResponse,
-} from './types';
+} from './types.js';
 
 export class GitHubService {
   constructor(private readonly octokit: Octokit) {}

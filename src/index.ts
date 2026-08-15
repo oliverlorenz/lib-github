@@ -1,2 +1,2 @@
-export * from './github-service';
-export * from './types';
+export * from './github-service.js';
+export * from './types.js';

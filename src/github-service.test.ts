@@ -1,6 +1,7 @@
 import type { Octokit } from '@octokit/rest';
-import { mockDeep } from 'jest-mock-extended';
-import { GitHubService } from './github-service';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { mockDeep } from 'vitest-mock-extended';
+import { GitHubService } from './github-service.js';
 import type {
   Blob,
   GetCommitResponse,
@@ -9,7 +10,7 @@ import type {
   ListNotificationsResponse,
   ListPullRequestsResponse,
   NotificationThread,
-} from './types';
+} from './types.js';
 
 describe('GitHubService', () => {
   let octokit: Octokit;
@@ -23,7 +24,7 @@ describe('GitHubService', () => {
   describe('getRef', () => {
     it('returns the ref data for the given branch', async () => {
       const refResponse = { object: { sha: 'abc123' } } as GetRefResponse;
-      jest.mocked(octokit.git.getRef).mockResolvedValue({ data: refResponse } as never);
+      vi.mocked(octokit.git.getRef).mockResolvedValue({ data: refResponse } as never);
 
       const result = await service.getRef('owner', 'repo', 'main');
 
@@ -39,7 +40,7 @@ describe('GitHubService', () => {
   describe('getTree', () => {
     it('returns the recursive tree for the given sha', async () => {
       const treeResponse = { tree: [{ path: 'a.ts', sha: 'sha1' }] } as GetTreeResponse;
-      jest.mocked(octokit.git.getTree).mockResolvedValue({ data: treeResponse } as never);
+      vi.mocked(octokit.git.getTree).mockResolvedValue({ data: treeResponse } as never);
 
       const result = await service.getTree('owner', 'repo', 'sha1');
 
@@ -56,7 +57,7 @@ describe('GitHubService', () => {
   describe('getFullTree', () => {
     it('returns the tree entries array', async () => {
       const blobs: Blob[] = [{ path: 'a.ts', sha: 'sha1' }];
-      jest.mocked(octokit.git.getTree).mockResolvedValue({ data: { tree: blobs } } as never);
+      vi.mocked(octokit.git.getTree).mockResolvedValue({ data: { tree: blobs } } as never);
 
       const result = await service.getFullTree('owner', 'repo', 'sha1');
 
@@ -67,7 +68,7 @@ describe('GitHubService', () => {
   describe('createTree', () => {
     it('maps blobs to tree entries and creates the tree', async () => {
       const blobs: Blob[] = [{ path: 'a.ts', sha: 'sha1' }];
-      jest.mocked(octokit.git.createTree).mockResolvedValue({ data: { sha: 'tree-sha' } } as never);
+      vi.mocked(octokit.git.createTree).mockResolvedValue({ data: { sha: 'tree-sha' } } as never);
 
       const result = await service.createTree('owner', 'repo', blobs);
 
@@ -82,7 +83,7 @@ describe('GitHubService', () => {
 
   describe('createBlob', () => {
     it('creates a blob and attaches the given path', async () => {
-      jest.mocked(octokit.git.createBlob).mockResolvedValue({ data: { sha: 'blob-sha' } } as never);
+      vi.mocked(octokit.git.createBlob).mockResolvedValue({ data: { sha: 'blob-sha' } } as never);
 
       const result = await service.createBlob('owner', 'repo', 'a.ts', 'content');
 
@@ -99,7 +100,7 @@ describe('GitHubService', () => {
   describe('getCommit', () => {
     it('returns the commit data for the given sha', async () => {
       const commitResponse = { tree: { sha: 'tree-sha' } } as GetCommitResponse;
-      jest.mocked(octokit.git.getCommit).mockResolvedValue({ data: commitResponse } as never);
+      vi.mocked(octokit.git.getCommit).mockResolvedValue({ data: commitResponse } as never);
 
       const result = await service.getCommit('owner', 'repo', 'commit-sha');
 
@@ -114,9 +115,9 @@ describe('GitHubService', () => {
 
   describe('createCommit', () => {
     it('creates a commit with the given tree and parent', async () => {
-      jest
-        .mocked(octokit.git.createCommit)
-        .mockResolvedValue({ data: { sha: 'new-commit-sha' } } as never);
+      vi.mocked(octokit.git.createCommit).mockResolvedValue({
+        data: { sha: 'new-commit-sha' },
+      } as never);
 
       const result = await service.createCommit(
         'owner',
@@ -139,9 +140,9 @@ describe('GitHubService', () => {
 
   describe('updateBranch', () => {
     it('updates the branch ref to the given commit sha', async () => {
-      jest
-        .mocked(octokit.git.updateRef)
-        .mockResolvedValue({ data: { ref: 'refs/heads/main' } } as never);
+      vi.mocked(octokit.git.updateRef).mockResolvedValue({
+        data: { ref: 'refs/heads/main' },
+      } as never);
 
       const result = await service.updateBranch('owner', 'repo', 'main', 'commit-sha');
 
@@ -157,9 +158,9 @@ describe('GitHubService', () => {
 
   describe('updateRef', () => {
     it('updates the ref to the given commit sha', async () => {
-      jest
-        .mocked(octokit.git.updateRef)
-        .mockResolvedValue({ data: { ref: 'refs/heads/main' } } as never);
+      vi.mocked(octokit.git.updateRef).mockResolvedValue({
+        data: { ref: 'refs/heads/main' },
+      } as never);
 
       const result = await service.updateRef('owner', 'repo', 'main', 'commit-sha');
 
@@ -175,12 +176,12 @@ describe('GitHubService', () => {
 
   describe('getShas', () => {
     it('resolves the latest commit sha and base tree sha for a branch', async () => {
-      jest
-        .mocked(octokit.git.getRef)
-        .mockResolvedValue({ data: { object: { sha: 'commit-sha' } } } as never);
-      jest
-        .mocked(octokit.git.getCommit)
-        .mockResolvedValue({ data: { tree: { sha: 'tree-sha' } } } as never);
+      vi.mocked(octokit.git.getRef).mockResolvedValue({
+        data: { object: { sha: 'commit-sha' } },
+      } as never);
+      vi.mocked(octokit.git.getCommit).mockResolvedValue({
+        data: { tree: { sha: 'tree-sha' } },
+      } as never);
 
       const result = await service.getShas('owner', 'repo', 'main');
 
@@ -195,12 +196,12 @@ describe('GitHubService', () => {
         { path: 'update.ts', mode: '100644', type: 'blob', sha: 'old-sha' },
         { path: 'submodule', mode: '160000', type: 'commit', sha: 'sub-sha' },
       ];
-      jest
-        .mocked(octokit.git.createBlob)
-        .mockResolvedValue({ data: { sha: 'new-blob-sha' } } as never);
-      jest
-        .mocked(octokit.git.createTree)
-        .mockResolvedValue({ data: { sha: 'updated-tree-sha' } } as never);
+      vi.mocked(octokit.git.createBlob).mockResolvedValue({
+        data: { sha: 'new-blob-sha' },
+      } as never);
+      vi.mocked(octokit.git.createTree).mockResolvedValue({
+        data: { sha: 'updated-tree-sha' },
+      } as never);
 
       const result = await service.createUpdatedTree('owner', 'repo', baseTree, [
         { path: 'update.ts', content: 'new content' },
@@ -220,23 +221,23 @@ describe('GitHubService', () => {
 
   describe('commit', () => {
     it('orchestrates the full commit flow and updates the branch', async () => {
-      jest
-        .mocked(octokit.git.getRef)
-        .mockResolvedValue({ data: { object: { sha: 'latest-commit-sha' } } } as never);
-      jest
-        .mocked(octokit.git.getCommit)
-        .mockResolvedValue({ data: { tree: { sha: 'base-tree-sha' } } } as never);
-      jest.mocked(octokit.git.getTree).mockResolvedValue({ data: { tree: [] } } as never);
-      jest.mocked(octokit.git.createBlob).mockResolvedValue({ data: { sha: 'blob-sha' } } as never);
-      jest
-        .mocked(octokit.git.createTree)
-        .mockResolvedValue({ data: { sha: 'new-tree-sha' } } as never);
-      jest
-        .mocked(octokit.git.createCommit)
-        .mockResolvedValue({ data: { sha: 'new-commit-sha' } } as never);
-      jest
-        .mocked(octokit.git.updateRef)
-        .mockResolvedValue({ data: { ref: 'refs/heads/main' } } as never);
+      vi.mocked(octokit.git.getRef).mockResolvedValue({
+        data: { object: { sha: 'latest-commit-sha' } },
+      } as never);
+      vi.mocked(octokit.git.getCommit).mockResolvedValue({
+        data: { tree: { sha: 'base-tree-sha' } },
+      } as never);
+      vi.mocked(octokit.git.getTree).mockResolvedValue({ data: { tree: [] } } as never);
+      vi.mocked(octokit.git.createBlob).mockResolvedValue({ data: { sha: 'blob-sha' } } as never);
+      vi.mocked(octokit.git.createTree).mockResolvedValue({
+        data: { sha: 'new-tree-sha' },
+      } as never);
+      vi.mocked(octokit.git.createCommit).mockResolvedValue({
+        data: { sha: 'new-commit-sha' },
+      } as never);
+      vi.mocked(octokit.git.updateRef).mockResolvedValue({
+        data: { ref: 'refs/heads/main' },
+      } as never);
 
       const result = await service.commit(
         'owner',
@@ -285,8 +286,7 @@ describe('GitHubService', () => {
     it('paginates through all notification pages', async () => {
       const page1 = Array.from({ length: 50 }, (_, i) => buildNotification({ id: String(i) }));
       const page2 = [buildNotification({ id: '50' })];
-      jest
-        .mocked(octokit.activity.listNotificationsForAuthenticatedUser)
+      vi.mocked(octokit.activity.listNotificationsForAuthenticatedUser)
         .mockResolvedValueOnce({ data: page1 } as never)
         .mockResolvedValueOnce({ data: page2 } as never)
         .mockResolvedValueOnce({ data: [] } as never);
@@ -302,8 +302,7 @@ describe('GitHubService', () => {
         buildNotification({ subject: { title: 'Fix bug', type: 'PullRequest' } }),
         buildNotification({ subject: { title: 'Add feature', type: 'PullRequest' } }),
       ];
-      jest
-        .mocked(octokit.activity.listNotificationsForAuthenticatedUser)
+      vi.mocked(octokit.activity.listNotificationsForAuthenticatedUser)
         .mockResolvedValueOnce({ data: notifications } as never)
         .mockResolvedValueOnce({ data: [] } as never);
 
@@ -318,8 +317,7 @@ describe('GitHubService', () => {
         buildNotification({ repository: { name: 'repo', owner: { login: 'owner-a' } } }),
         buildNotification({ repository: { name: 'repo', owner: { login: 'owner-b' } } }),
       ];
-      jest
-        .mocked(octokit.activity.listNotificationsForAuthenticatedUser)
+      vi.mocked(octokit.activity.listNotificationsForAuthenticatedUser)
         .mockResolvedValueOnce({ data: notifications } as never)
         .mockResolvedValueOnce({ data: [] } as never);
 
@@ -334,8 +332,7 @@ describe('GitHubService', () => {
         buildNotification({ unread: true }),
         buildNotification({ unread: false }),
       ];
-      jest
-        .mocked(octokit.activity.listNotificationsForAuthenticatedUser)
+      vi.mocked(octokit.activity.listNotificationsForAuthenticatedUser)
         .mockResolvedValueOnce({ data: notifications } as never)
         .mockResolvedValueOnce({ data: [] } as never);
 
@@ -350,8 +347,7 @@ describe('GitHubService', () => {
         buildNotification({ repository: { name: 'repo-a', owner: { login: 'owner' } } }),
         buildNotification({ repository: { name: 'repo-b', owner: { login: 'owner' } } }),
       ];
-      jest
-        .mocked(octokit.activity.listNotificationsForAuthenticatedUser)
+      vi.mocked(octokit.activity.listNotificationsForAuthenticatedUser)
         .mockResolvedValueOnce({ data: notifications } as never)
         .mockResolvedValueOnce({ data: [] } as never);
 
@@ -366,8 +362,7 @@ describe('GitHubService', () => {
         buildNotification({ subject: { title: 'A', type: 'PullRequest' } }),
         buildNotification({ subject: { title: 'B', type: 'Issue' } }),
       ];
-      jest
-        .mocked(octokit.activity.listNotificationsForAuthenticatedUser)
+      vi.mocked(octokit.activity.listNotificationsForAuthenticatedUser)
         .mockResolvedValueOnce({ data: notifications } as never)
         .mockResolvedValueOnce({ data: [] } as never);
 
@@ -382,8 +377,7 @@ describe('GitHubService', () => {
         buildNotification({ reason: 'mention' }),
         buildNotification({ reason: 'subscribed' }),
       ];
-      jest
-        .mocked(octokit.activity.listNotificationsForAuthenticatedUser)
+      vi.mocked(octokit.activity.listNotificationsForAuthenticatedUser)
         .mockResolvedValueOnce({ data: notifications } as never)
         .mockResolvedValueOnce({ data: [] } as never);
 
@@ -399,8 +393,7 @@ describe('GitHubService', () => {
         buildNotification({ unread: true, reason: 'subscribed' }),
         buildNotification({ unread: false, reason: 'mention' }),
       ];
-      jest
-        .mocked(octokit.activity.listNotificationsForAuthenticatedUser)
+      vi.mocked(octokit.activity.listNotificationsForAuthenticatedUser)
         .mockResolvedValueOnce({ data: notifications } as never)
         .mockResolvedValueOnce({ data: [] } as never);
 
@@ -410,9 +403,9 @@ describe('GitHubService', () => {
     });
 
     it('passes since through to the underlying API call', async () => {
-      jest
-        .mocked(octokit.activity.listNotificationsForAuthenticatedUser)
-        .mockResolvedValueOnce({ data: [] } as never);
+      vi.mocked(octokit.activity.listNotificationsForAuthenticatedUser).mockResolvedValueOnce({
+        data: [],
+      } as never);
 
       await service.getNotifications({ since: '2026-01-01T00:00:00Z' });
 
@@ -443,7 +436,7 @@ describe('GitHubService', () => {
   describe('listPullRequests', () => {
     it('lists pull requests with no filters', async () => {
       const pullRequests: ListPullRequestsResponse = [{ number: 1 }] as ListPullRequestsResponse;
-      jest.mocked(octokit.pulls.list).mockResolvedValue({ data: pullRequests } as never);
+      vi.mocked(octokit.pulls.list).mockResolvedValue({ data: pullRequests } as never);
 
       const result = await service.listPullRequests('owner', 'repo');
 
@@ -459,7 +452,7 @@ describe('GitHubService', () => {
 
     it('lists pull requests with the given filters', async () => {
       const pullRequests: ListPullRequestsResponse = [{ number: 2 }] as ListPullRequestsResponse;
-      jest.mocked(octokit.pulls.list).mockResolvedValue({ data: pullRequests } as never);
+      vi.mocked(octokit.pulls.list).mockResolvedValue({ data: pullRequests } as never);
 
       const result = await service.listPullRequests('owner', 'repo', {
         state: 'open',

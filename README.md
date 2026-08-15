@@ -10,6 +10,8 @@ To install lib-github, use npm:
 npm install @oliverlorenz/lib-github
 ```
 
+This package is ESM-only. Use `import`, not `require`.
+
 ## Usage
 
 ```ts
