@@ -30,3 +30,15 @@ export type ListNotificationsResponse =
 export type NotificationThread = ListNotificationsResponse[number];
 
 export type ListPullRequestsResponse = RestEndpointMethodTypes['pulls']['list']['response']['data'];
+
+export type GetContentResponse = RestEndpointMethodTypes['repos']['getContent']['response']['data'];
+export type GetFileResponse = Extract<GetContentResponse, { type: 'file' }>;
+export type FileContent = {
+  path: string;
+  content: string;
+  sha: string;
+  size: number;
+};
+export type CreateOrUpdateFileResponse =
+  RestEndpointMethodTypes['repos']['createOrUpdateFileContents']['response']['data'];
+export type DeleteFileResponse = RestEndpointMethodTypes['repos']['deleteFile']['response']['data'];

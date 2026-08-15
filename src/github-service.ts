@@ -3,7 +3,10 @@ import type {
   Blob,
   CreateBlobResponseWithPath,
   CreateCommitResponse,
+  CreateOrUpdateFileResponse,
   CreateTreeResponse,
+  DeleteFileResponse,
+  FileContent,
   FileToCommit,
   GetCommitResponse,
   GetRefResponse,
@@ -331,6 +334,91 @@ export class GitHubService {
       base: filters.base,
     });
 
+    return response.data;
+  }
+
+  public async getFile(
+    githubOwner: string,
+    githubRepo: string,
+    path: string,
+    ref?: string,
+  ): Promise<FileContent> {
+    const response = await this.octokit.repos.getContent({
+      owner: githubOwner,
+      repo: githubRepo,
+      path,
+      ref,
+    });
+
+    const data = response.data;
+    if (Array.isArray(data) || data.type !== 'file') {
+      throw new Error(`Path "${path}" does not point to a file`);
+    }
+
+    return {
+      path: data.path,
+      content: Buffer.from(data.content, 'base64').toString('utf-8'),
+      sha: data.sha,
+      size: data.size,
+    };
+  }
+
+  public async createFile(
+    githubOwner: string,
+    githubRepo: string,
+    path: string,
+    content: string,
+    message: string,
+    branch?: string,
+  ): Promise<CreateOrUpdateFileResponse> {
+    const response = await this.octokit.repos.createOrUpdateFileContents({
+      owner: githubOwner,
+      repo: githubRepo,
+      path,
+      message,
+      content: Buffer.from(content, 'utf-8').toString('base64'),
+      branch,
+    });
+    return response.data;
+  }
+
+  public async updateFile(
+    githubOwner: string,
+    githubRepo: string,
+    path: string,
+    content: string,
+    message: string,
+    sha: string,
+    branch?: string,
+  ): Promise<CreateOrUpdateFileResponse> {
+    const response = await this.octokit.repos.createOrUpdateFileContents({
+      owner: githubOwner,
+      repo: githubRepo,
+      path,
+      message,
+      content: Buffer.from(content, 'utf-8').toString('base64'),
+      sha,
+      branch,
+    });
+    return response.data;
+  }
+
+  public async deleteFile(
+    githubOwner: string,
+    githubRepo: string,
+    path: string,
+    message: string,
+    sha: string,
+    branch?: string,
+  ): Promise<DeleteFileResponse> {
+    const response = await this.octokit.repos.deleteFile({
+      owner: githubOwner,
+      repo: githubRepo,
+      path,
+      message,
+      sha,
+      branch,
+    });
     return response.data;
   }
 }

@@ -5,6 +5,7 @@ import { GitHubService } from './github-service.js';
 import type {
   Blob,
   GetCommitResponse,
+  GetFileResponse,
   GetRefResponse,
   GetTreeResponse,
   ListNotificationsResponse,
@@ -468,6 +469,120 @@ describe('GitHubService', () => {
         base: 'main',
       });
       expect(result).toEqual(pullRequests);
+    });
+  });
+
+  describe('getFile', () => {
+    it('returns the decoded file content, path, sha and size', async () => {
+      const fileResponse = {
+        type: 'file',
+        path: 'a.ts',
+        content: Buffer.from('hello world', 'utf-8').toString('base64'),
+        sha: 'file-sha',
+        size: 11,
+      } as GetFileResponse;
+      vi.mocked(octokit.repos.getContent).mockResolvedValue({ data: fileResponse } as never);
+
+      const result = await service.getFile('owner', 'repo', 'a.ts', 'main');
+
+      expect(octokit.repos.getContent).toHaveBeenCalledWith({
+        owner: 'owner',
+        repo: 'repo',
+        path: 'a.ts',
+        ref: 'main',
+      });
+      expect(result).toEqual({ path: 'a.ts', content: 'hello world', sha: 'file-sha', size: 11 });
+    });
+
+    it('throws when the path points to a directory', async () => {
+      vi.mocked(octokit.repos.getContent).mockResolvedValue({ data: [] } as never);
+
+      await expect(service.getFile('owner', 'repo', 'src')).rejects.toThrow(
+        'Path "src" does not point to a file',
+      );
+    });
+  });
+
+  describe('createFile', () => {
+    it('creates a file with base64-encoded content', async () => {
+      vi.mocked(octokit.repos.createOrUpdateFileContents).mockResolvedValue({
+        data: { commit: { sha: 'commit-sha' } },
+      } as never);
+
+      const result = await service.createFile(
+        'owner',
+        'repo',
+        'a.ts',
+        'hello world',
+        'create a.ts',
+        'main',
+      );
+
+      expect(octokit.repos.createOrUpdateFileContents).toHaveBeenCalledWith({
+        owner: 'owner',
+        repo: 'repo',
+        path: 'a.ts',
+        message: 'create a.ts',
+        content: Buffer.from('hello world', 'utf-8').toString('base64'),
+        branch: 'main',
+      });
+      expect(result).toEqual({ commit: { sha: 'commit-sha' } });
+    });
+  });
+
+  describe('updateFile', () => {
+    it('updates a file with base64-encoded content and the given sha', async () => {
+      vi.mocked(octokit.repos.createOrUpdateFileContents).mockResolvedValue({
+        data: { commit: { sha: 'new-commit-sha' } },
+      } as never);
+
+      const result = await service.updateFile(
+        'owner',
+        'repo',
+        'a.ts',
+        'updated content',
+        'update a.ts',
+        'old-file-sha',
+        'main',
+      );
+
+      expect(octokit.repos.createOrUpdateFileContents).toHaveBeenCalledWith({
+        owner: 'owner',
+        repo: 'repo',
+        path: 'a.ts',
+        message: 'update a.ts',
+        content: Buffer.from('updated content', 'utf-8').toString('base64'),
+        sha: 'old-file-sha',
+        branch: 'main',
+      });
+      expect(result).toEqual({ commit: { sha: 'new-commit-sha' } });
+    });
+  });
+
+  describe('deleteFile', () => {
+    it('deletes a file using the given sha', async () => {
+      vi.mocked(octokit.repos.deleteFile).mockResolvedValue({
+        data: { commit: { sha: 'delete-commit-sha' } },
+      } as never);
+
+      const result = await service.deleteFile(
+        'owner',
+        'repo',
+        'a.ts',
+        'delete a.ts',
+        'file-sha',
+        'main',
+      );
+
+      expect(octokit.repos.deleteFile).toHaveBeenCalledWith({
+        owner: 'owner',
+        repo: 'repo',
+        path: 'a.ts',
+        message: 'delete a.ts',
+        sha: 'file-sha',
+        branch: 'main',
+      });
+      expect(result).toEqual({ commit: { sha: 'delete-commit-sha' } });
     });
   });
 });

@@ -43,3 +43,36 @@ const pullRequests = await githubService.listPullRequests('oliverlorenz', 'lib-g
   state: 'open',
 });
 ```
+
+### File CRUD
+
+```ts
+const file = await githubService.getFile('oliverlorenz', 'lib-github', 'README.md');
+
+await githubService.createFile(
+  'oliverlorenz',
+  'lib-github',
+  'docs/new-file.md',
+  '# New file',
+  'docs: add new file',
+);
+
+await githubService.updateFile(
+  'oliverlorenz',
+  'lib-github',
+  'docs/new-file.md',
+  '# Updated file',
+  'docs: update new file',
+  file.sha,
+);
+
+await githubService.deleteFile(
+  'oliverlorenz',
+  'lib-github',
+  'docs/new-file.md',
+  'docs: remove new file',
+  file.sha,
+);
+```
+
+All four methods accept an optional `branch` (or `ref` for `getFile`) parameter to target a branch other than the repository's default.
