@@ -5,8 +5,8 @@ TypeScript library published as `@oliverlorenz/lib-github` to the GitHub npm reg
 ## Commands
 
 ```bash
-npm test              # build + jest with coverage (also runs on pre-commit)
-npm run test:watch    # jest watch mode with HTML coverage
+npm test              # build + vitest with coverage (also runs on pre-commit)
+npm run test:watch    # vitest watch mode with HTML coverage
 npm run build         # tsc compile → dist/
 npm run lint:eslint   # ESLint (also runs on pre-push)
 npm run lint:prettier # Prettier format check (also runs on pre-push)
@@ -72,6 +72,7 @@ Strict mode is fully enabled. The ESLint config enforces:
 - `@typescript-eslint/explicit-member-accessibility: error` — every class member needs `public`/`private`/`protected` (constructors excluded)
 - `@typescript-eslint/no-non-null-assertion: error` — no `!` operator (disabled in `*.test.ts`)
 - `@typescript-eslint/no-explicit-any: error` — no `any`; type Octokit responses explicitly instead
+- `@typescript-eslint/naming-convention: error` — classes/interfaces/enums/typeAliases must be PascalCase
 - `@typescript-eslint/no-floating-promises: error` — all promises must be awaited or explicitly handled
 - `@typescript-eslint/no-unused-vars: error` — underscore prefix `_foo` exempts from the rule
 - `check-file/filename-naming-convention: error` — all `.ts` files in `src/` must use KEBAB_CASE
@@ -89,11 +90,12 @@ Strict mode is fully enabled. The ESLint config enforces:
 ## Testing
 
 - Test files colocated with source: `GitHubService.test.ts` next to `GitHubService.ts`
-- Use `jest-mock-extended` (`mock<T>()`) to mock the `Octokit` client
+- Use `vitest-mock-extended` (`mock<T>()`) to mock the `Octokit` client
 - Tests must be deterministic and stateless — no reliance on live GitHub API calls
 - Follow Arrange-Act-Assert (AAA) pattern; each test covers exactly one behavior
 - Use descriptive test names that explain the scenario and expected outcome
 - Do not write tests for `*.types.ts`-style type-only files
+- ESM only — the package has no CommonJS build; consumers must `import`, not `require`
 
 ## README
 
